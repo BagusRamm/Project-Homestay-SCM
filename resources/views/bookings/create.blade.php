@@ -1,0 +1,112 @@
+@extends('layouts.app')
+
+@section('title', 'Booking ' . $room->name)
+
+@section('content')
+<div class="container py-4" style="max-width: 720px;">
+    <a href="{{ route('rooms.show', $room) }}" class="btn btn-link px-0 mb-2">&larr; Kembali ke Detail Kamar</a>
+    <h1 class="mb-3">Booking Kamar: {{ $room->name }}</h1>
+
+    <div class="card mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <div class="fw-semibold">Harga per malam</div>
+                <div class="text-muted">Kapasitas maksimal: {{ $room->capacity }} orang</div>
+            </div>
+            <div class="fs-5 fw-bold" id="room-price" data-price="{{ (int) $room->price }}">
+                Rp {{ number_format($room->price, 0, ',', '.') }}
+            </div>
+        </div>
+    </div>
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('bookings.store', $room) }}" method="POST" class="card card-body">
+        @csrf
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="check_in" class="form-label">Check-in</label>
+                <input
+                    type="date"
+                    id="check_in"
+                    name="check_in"
+                    min="{{ now()->toDateString() }}"
+                    value="{{ old('check_in', $checkIn) }}"
+                    class="form-control @error('check_in') is-invalid @enderror"
+                    required
+                >
+                @error('check_in')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="col-md-6">
+                <label for="check_out" class="form-label">Check-out</label>
+                <input
+                    type="date"
+                    id="check_out"
+                    name="check_out"
+                    min="{{ now()->addDay()->toDateString() }}"
+                    value="{{ old('check_out', $checkOut) }}"
+                    class="form-control @error('check_out') is-invalid @enderror"
+                    required
+                >
+                @error('check_out')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+        </div>
+
+        <div class="border-top mt-4 pt-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small">Estimasi durasi: <span id="night-count">0</span> malam</div>
+                <div class="fs-5 fw-bold">Total: <span id="total-price">Rp 0</span></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Konfirmasi Booking</button>
+        </div>
+    </form>
+</div>
+
+<script>
+(() => {
+    const checkIn = document.getElementById('check_in');
+    const checkOut = document.getElementById('check_out');
+    const price = Number(document.getElementById('room-price')?.dataset.price || 0);
+    const nightEl = document.getElementById('night-count');
+    const totalEl = document.getElementById('total-price');
+
+    const formatRupiah = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n);
+
+    const calc = () => {
+        if (!checkIn.value || !checkOut.value) {
+            nightEl.textContent = '0';
+            totalEl.textContent = formatRupiah(0);
+            return;
+        }
+        const start = new Date(checkIn.value + 'T00:00:00');
+        const end = new Date(checkOut.value + 'T00:00:00');
+        const diff = Math.round((end - start) / 86400000);
+        if (diff > 0) {
+            nightEl.textContent = String(diff);
+            totalEl.textContent = formatRupiah(diff * price);
+        } else {
+            nightEl.textContent = '0';
+            totalEl.textContent = formatRupiah(0);
+        }
+    };
+
+    checkIn.addEventListener('change', calc);
+    checkOut.addEventListener('change', calc);
+    calc();
+})();
+</script>
+@endsection
