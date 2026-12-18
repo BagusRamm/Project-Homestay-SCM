@@ -30,5 +30,7 @@
             </dl>
         </div>
     </div>
+
+    @include('payments._card', ['booking' => $booking])
 </div>
 @endsection

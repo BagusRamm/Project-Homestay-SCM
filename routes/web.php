@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\Admin\RoomController as AdminRoomController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -45,3 +47,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('/booking/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 });
+
+// ===== FITUR PEMBAYARAN (Reyhan) =====
+Route::middleware('auth')->group(function () {
+    Route::get('/booking/{booking}/bayar', [PaymentController::class, 'create'])->name('payments.create');
+    Route::post('/booking/{booking}/bayar', [PaymentController::class, 'store'])->name('payments.store');
+});
+
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/pembayaran', [AdminPaymentController::class, 'index'])->name('payments.index');
+        Route::patch('/pembayaran/{payment}/konfirmasi', [AdminPaymentController::class, 'confirm'])->name('payments.confirm');
+        Route::patch('/pembayaran/{payment}/tolak', [AdminPaymentController::class, 'reject'])->name('payments.reject');
+    });
