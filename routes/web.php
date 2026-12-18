@@ -15,3 +15,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::get('/admin', function () {
+    return 'Halaman admin';
+})->middleware(['auth', 'role:admin']);
