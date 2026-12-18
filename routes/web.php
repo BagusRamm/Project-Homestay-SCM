@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RoomController;
+use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -19,3 +21,17 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/admin', function () {
     return 'Halaman admin';
 })->middleware(['auth', 'role:admin']);
+
+// ===== FITUR KAMAR (Justin) =====
+Route::get('/kamar', [RoomController::class, 'index'])->name('rooms.index');
+Route::get('/kamar/{room}', [RoomController::class, 'show'])->name('rooms.show');
+
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('kamar', AdminRoomController::class)
+            ->parameters(['kamar' => 'room'])
+            ->names('rooms')
+            ->except('show');
+    });
