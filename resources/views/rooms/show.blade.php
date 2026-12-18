@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container py-4">
-    <a href="{{ route('rooms.index') }}" class="btn btn-link px-0">&larr; Kembali</a>
+    <a href="{{ route('rooms.index') }}" class="btn btn-dark btn-sm mb-3">&larr; Kembali</a>
     <div class="row g-4">
         <div class="col-md-6">
             @if ($room->image_url)
@@ -20,9 +20,9 @@
             <p>{{ $room->description ?: 'Belum ada deskripsi.' }}</p>
 
             @guest
-                <a href="{{ route('login') }}" class="btn btn-outline-primary">Login untuk memesan</a>
+                <a href="{{ route('login') }}" class="btn btn-dark">Login untuk memesan</a>
             @else
-                <a href="{{ route('bookings.create', $room) }}" class="btn btn-primary">Pesan Kamar</a>
+                <a href="{{ route('bookings.create', $room) }}" class="btn btn-dark">Pesan Kamar</a>
             @endguest
         </div>
     </div>
