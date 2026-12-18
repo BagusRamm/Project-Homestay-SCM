@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
 
         \App\Models\User::forceCreate([
         'name' => 'Admin',
-        'email' => 'admin@homestay.test',
+        'email' => 'admin@homestay.scm',
         'password' => 'admin123', // khusus development
         'role' => 'admin',
         ]);
