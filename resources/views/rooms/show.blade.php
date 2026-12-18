@@ -22,7 +22,7 @@
             @guest
                 <a href="{{ route('login') }}" class="btn btn-outline-primary">Login untuk memesan</a>
             @else
-                <button class="btn btn-primary" disabled>Pesan Kamar</button>
+                <a href="{{ route('bookings.create', $room) }}" class="btn btn-primary">Pesan Kamar</a>
             @endguest
         </div>
     </div>
