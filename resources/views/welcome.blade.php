@@ -1,17 +1,27 @@
 @extends('layouts.app')
+@section('title', 'Beranda')
 @section('content')
-    <h1>Selamat datang di Homestay</h1>
-
-    <div class="mt-3">
     @auth
         @if (auth()->user()->role === 'admin')
-            <a href="{{ route('admin.rooms.index') }}" class="btn btn-dark">Kelola Kamar</a>
+            <h1 class="mb-3">Selamat datang, Admin Homestay</h1>
         @else
-            <a href="{{ route('rooms.index') }}" class="btn btn-dark">Kamar</a>
+            <h1 class="mb-3">Selamat datang di Homestay SCM</h1>
         @endif
     @else
-        <a href="{{ route('rooms.index') }}" class="btn btn-dark">Kamar</a>
+        <h1 class="mb-3">Selamat datang di Homestay SCM</h1>
     @endauth
-</div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url('/kamar') }}" class="btn btn-dark">Lihat Kamar</a>
+
+        @auth
+            @if (auth()->user()->role === 'admin')
+                <a href="{{ url('/admin/kamar') }}" class="btn btn-dark">Kelola Kamar</a>
+                <a href="{{ url('/admin/pembayaran') }}" class="btn btn-dark">Pembayaran</a>
+            @else
+                <a href="{{ url('/booking') }}" class="btn btn-dark">Booking Saya</a>
+            @endif
+        @endauth
+    </div>
 @endsection
 
