@@ -12,7 +12,9 @@
     @endauth
 
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url('/kamar') }}" class="btn btn-dark">Lihat Kamar</a>
+        @if (!auth()->check() || auth()->user()->role === 'admin')
+            <a href="{{ url('/kamar') }}" class="btn btn-dark">Lihat Kamar</a>
+        @endif
 
         @auth
             @if (auth()->user()->role === 'admin')
@@ -23,5 +25,10 @@
             @endif
         @endauth
     </div>
-@endsection
 
+    @auth
+        @if (auth()->user()->role !== 'admin')
+            @include('rooms._preview')
+        @endif
+    @endauth
+@endsection
