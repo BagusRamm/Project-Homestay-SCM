@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container py-4" style="max-width: 720px;">
-    <a href="{{ route('bookings.show', $booking) }}" class="btn btn-link px-0 mb-2">&larr; Kembali ke Detail Booking</a>
+    <a href="{{ route('bookings.show', $booking) }}" class="btn btn-dark btn-sm mb-3">&larr; Kembali ke Detail Booking</a>
     <h1 class="mb-3">Pembayaran Booking #{{ $booking->id }}</h1>
 
     @if ($errors->any())
