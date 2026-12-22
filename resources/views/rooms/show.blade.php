@@ -22,7 +22,11 @@
             @guest
                 <a href="{{ route('login') }}" class="btn btn-dark">Login untuk memesan</a>
             @else
+             @if (auth()->user()->role === 'customer')
                 <a href="{{ route('bookings.create', $room) }}" class="btn btn-dark">Pesan Kamar</a>
+             @else
+                <p class="text-muted">Hanya pelanggan yang dapat memesan kamar.</p>
+                @endif
             @endguest
         </div>
     </div>

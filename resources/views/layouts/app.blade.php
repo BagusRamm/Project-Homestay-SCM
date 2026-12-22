@@ -9,7 +9,7 @@
     <body>
     <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ url('/') }}">Homestay</a>
+            <a class="navbar-brand" href="{{ url('/') }}">Homestay SCM</a>
             <div class="ms-auto d-flex gap-2 align-items-center">
                 @auth
                     <span class="text-white">{{ auth()->user()->name }}</span>
