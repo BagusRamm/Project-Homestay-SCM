@@ -56,6 +56,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/booking/{booking}/bayar', [PaymentController::class, 'store'])->name('payments.store');
 });
 
+Route::get('/pembayaran/{payment}/bukti', [PaymentController::class, 'proof'])
+    ->middleware('auth')
+    ->name('payments.proof');
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')

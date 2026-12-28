@@ -15,17 +15,20 @@
                 <span class="badge text-bg-{{ $payment->status_badge }}">{{ $payment->status_label }}</span>
             </p>
             <p class="mb-2">Jumlah: <strong>Rp {{ number_format($payment->amount, 0, ',', '.') }}</strong></p>
-            @if ($payment->proof)
-                <a href="{{ asset('storage/' . $payment->proof) }}" target="_blank" class="btn btn-outline-dark btn-sm">Lihat Bukti</a>
-            @endif
         @else
             <p class="text-muted mb-2">Belum ada pembayaran untuk booking ini.</p>
         @endif
 
-        @if (auth()->user()->role === 'customer' && \App\Models\Payment::canPay($booking))
-            <a href="{{ route('payments.create', $booking) }}" class="btn btn-dark btn-sm">
-                {{ $payment ? 'Upload Ulang Bukti' : 'Bayar Sekarang' }}
-            </a>
-        @endif
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            @if ($payment?->proof)
+                <a href="{{ route('payments.proof', $payment) }}" target="_blank" class="btn btn-outline-dark btn-sm">Lihat Bukti</a>
+            @endif
+
+            @if (auth()->user()->role === 'customer' && \App\Models\Payment::canPay($booking))
+                <a href="{{ route('payments.create', $booking) }}" class="btn btn-dark btn-sm">
+                    {{ $payment ? 'Upload Ulang Bukti' : 'Bayar Sekarang' }}
+                </a>
+            @endif
+        </div>
     </div>
 </div>
