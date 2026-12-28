@@ -36,7 +36,9 @@
             <tbody>
                 @forelse ($payments as $payment)
                     <tr>
-                        <td>#{{ $payment->booking_id }}</td>
+                        <td>
+                            <a href="{{ route('bookings.show', $payment->booking_id) }}" class="text-decoration-none fw-semibold">#{{ $payment->booking_id }}</a>
+                        </td>
                         <td>{{ $payment->booking?->user?->name ?? '-' }}</td>
                         <td>{{ $payment->booking?->room?->name ?? '-' }}</td>
                         <td>Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>

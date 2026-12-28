@@ -22,7 +22,7 @@
             <p class="text-muted mb-2">Belum ada pembayaran untuk booking ini.</p>
         @endif
 
-        @if (\App\Models\Payment::canPay($booking))
+        @if (auth()->user()->role === 'customer' && \App\Models\Payment::canPay($booking))
             <a href="{{ route('payments.create', $booking) }}" class="btn btn-dark btn-sm">
                 {{ $payment ? 'Upload Ulang Bukti' : 'Bayar Sekarang' }}
             </a>
