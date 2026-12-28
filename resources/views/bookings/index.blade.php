@@ -32,7 +32,13 @@
                         <td>{{ optional($booking->check_in)->format('d-m-Y') }}</td>
                         <td>{{ optional($booking->check_out)->format('d-m-Y') }}</td>
                         <td>Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
-                        <td><span class="badge bg-secondary">{{ strtoupper($booking->status) }}</span></td>
+                        <td>
+                            <span class="badge {{ match ($booking->status) {
+                                'paid' => 'text-bg-success',
+                                'cancelled' => 'text-bg-danger',
+                                default => 'text-bg-secondary',
+                            } }}">{{ strtoupper($booking->status) }}</span>
+                        </td>
                         <td>
                             <a href="{{ route('bookings.show', $booking) }}" class="btn btn-sm btn-outline-primary">Detail</a>
                             @if ($booking->status === 'pending')
