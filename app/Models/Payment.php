@@ -35,6 +35,16 @@ class Payment extends Model
             && (! $payment || $payment->status === 'rejected');
     }
 
+    /** Pembayaran boleh dikonfirmasi jika masih pending, booking pending, dan nominal sesuai. */
+    public function canConfirm(): bool
+    {
+        $booking = $this->booking;
+
+        return $this->status === 'pending'
+            && $booking?->status === 'pending'
+            && (int) $this->amount === (int) $booking->total_price;
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {

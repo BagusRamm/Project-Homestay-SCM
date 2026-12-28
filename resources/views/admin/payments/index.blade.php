@@ -3,7 +3,7 @@
 @section('title', 'Konfirmasi Pembayaran')
 
 @section('content')
-<div class="container py-4">
+<div>
     <h1 class="mb-3">Konfirmasi Pembayaran</h1>
 
     @if ($errors->any())
@@ -36,13 +36,22 @@
             <tbody>
                 @forelse ($payments as $payment)
                     <tr>
-                        <td>#{{ $payment->booking_id }}</td>
+                        <td>
+                            <span class="fw-semibold">#{{ $payment->booking_id }}</span>
+                            @if ($payment->booking && $payment->booking->status !== 'pending')
+                                <div>
+                                    <span class="badge text-bg-{{ $payment->booking->status === 'paid' ? 'success' : 'secondary' }}">
+                                        {{ strtoupper($payment->booking->status) }}
+                                    </span>
+                                </div>
+                            @endif
+                        </td>
                         <td>{{ $payment->booking?->user?->name ?? '-' }}</td>
                         <td>{{ $payment->booking?->room?->name ?? '-' }}</td>
                         <td>Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
                         <td>
                             @if ($payment->proof)
-                                <a href="{{ asset('storage/' . $payment->proof) }}" target="_blank" class="btn btn-outline-dark btn-sm">Lihat</a>
+                                <a href="{{ route('payments.proof', $payment) }}" target="_blank" class="btn btn-outline-dark btn-sm">Lihat</a>
                             @else
                                 -
                             @endif
@@ -50,15 +59,21 @@
                         <td><span class="badge text-bg-{{ $payment->status_badge }}">{{ $payment->status_label }}</span></td>
                         <td>
                             @if ($payment->status === 'pending')
-                                <form action="{{ route('admin.payments.confirm', $payment) }}" method="POST" class="d-inline js-swal" data-title="Konfirmasi pembayaran ini?" data-confirm="Ya, konfirmasi">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button class="btn btn-dark btn-sm">Konfirmasi</button>
-                                </form>
+                                @if ($payment->canConfirm())
+                                    <form action="{{ route('admin.payments.confirm', $payment) }}" method="POST" class="d-inline js-swal" data-title="Konfirmasi pembayaran ini?" data-confirm="Ya, konfirmasi">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-dark btn-sm">Konfirmasi</button>
+                                    </form>
+                                @elseif ($payment->booking?->status !== 'pending')
+                                    <span class="d-block small text-danger mb-1">Booking {{ $payment->booking?->status ?? 'tidak tersedia' }}</span>
+                                @else
+                                    <span class="d-block small text-danger mb-1">Nominal tidak sesuai</span>
+                                @endif
                                 <form action="{{ route('admin.payments.reject', $payment) }}" method="POST" class="d-inline js-swal" data-title="Tolak pembayaran ini?" data-confirm="Ya, tolak">
                                     @csrf
                                     @method('PATCH')
-                                    <button class="btn btn-outline-danger btn-sm">Tolak</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Tolak</button>
                                 </form>
                             @else
                                 <span class="text-muted">Selesai</span>
@@ -77,22 +92,51 @@
     <div class="mt-3">{{ $payments->links() }}</div>
 </div>
 
-{{-- Package pihak ketiga: SweetAlert2 --}}
+{{-- Package pihak ketiga: SweetAlert2 (dengan fallback confirm bawaan jika CDN gagal dimuat) --}}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     document.querySelectorAll('form.js-swal').forEach(function (form) {
         form.addEventListener('submit', function (e) {
+            if (form.dataset.submitting === '1') {
+                e.preventDefault();
+                return;
+            }
+
+            if (typeof Swal === 'undefined' || typeof Swal.fire !== 'function') {
+                if (!window.confirm(form.dataset.title || 'Lanjutkan tindakan ini?')) {
+                    e.preventDefault();
+                    return;
+                }
+                form.dataset.submitting = '1';
+                return;
+            }
+
             e.preventDefault();
-            Swal.fire({
-                title: form.dataset.title,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: form.dataset.confirm,
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#111111'
-            }).then(function (result) {
-                if (result.isConfirmed) form.submit();
-            });
+            try {
+                Swal.fire({
+                    title: form.dataset.title,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: form.dataset.confirm,
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#111111'
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        form.dataset.submitting = '1';
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                }).catch(function () {
+                    if (window.confirm(form.dataset.title || 'Lanjutkan tindakan ini?')) {
+                        form.dataset.submitting = '1';
+                        HTMLFormElement.prototype.submit.call(form);
+                    }
+                });
+            } catch (err) {
+                if (window.confirm(form.dataset.title || 'Lanjutkan tindakan ini?')) {
+                    form.dataset.submitting = '1';
+                    HTMLFormElement.prototype.submit.call(form);
+                }
+            }
         });
     });
 </script>

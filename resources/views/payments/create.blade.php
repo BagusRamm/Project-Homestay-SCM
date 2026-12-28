@@ -3,7 +3,7 @@
 @section('title', 'Pembayaran Booking #' . $booking->id)
 
 @section('content')
-<div class="container py-4" style="max-width: 720px;">
+<div class="mx-auto" style="max-width: 720px;">
     <a href="{{ route('bookings.show', $booking) }}" class="btn btn-dark btn-sm mb-3">&larr; Kembali ke Detail Booking</a>
     <h1 class="mb-3">Pembayaran Booking #{{ $booking->id }}</h1>
 
@@ -28,7 +28,7 @@
                 <dd class="col-sm-8">{{ $booking->room?->name ?? '-' }}</dd>
 
                 <dt class="col-sm-4">Periode</dt>
-                <dd class="col-sm-8">{{ $booking->check_in->format('d-m-Y') }} s/d {{ $booking->check_out->format('d-m-Y') }}</dd>
+                <dd class="col-sm-8">{{ optional($booking->check_in)->format('d-m-Y') }} s/d {{ optional($booking->check_out)->format('d-m-Y') }}</dd>
 
                 <dt class="col-sm-4">Total Bayar</dt>
                 <dd class="col-sm-8 fw-bold">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</dd>
@@ -48,7 +48,7 @@
             </p>
             <img src="{{ asset('images/qris.jpeg') }}" alt="QRIS Homestay" class="img-fluid mb-3" style="max-width: 280px;">
             <div>
-                <a href="{{ asset('images/qris.jpeg') }}" download="qris-homestay.jpg" class="btn btn-dark btn-sm">Download QRIS (JPG)</a>
+                <a href="{{ asset('images/qris.jpeg') }}" download="qris-homestay.png" class="btn btn-dark btn-sm">Download QRIS (PNG)</a>
             </div>
         </div>
     </div>
@@ -58,6 +58,9 @@
         <div class="mb-3">
             <label for="proof" class="form-label">Upload Bukti Pembayaran (JPG/PNG/PDF, maks. 2 MB)</label>
             <input type="file" name="proof" id="proof" class="form-control @error('proof') is-invalid @enderror" accept=".jpg,.jpeg,.png,.pdf" required>
+            @error('proof')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
         <button type="submit" class="btn btn-dark">Kirim Bukti Pembayaran</button>
     </form>
