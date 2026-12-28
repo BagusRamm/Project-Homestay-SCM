@@ -4,12 +4,21 @@
 
 @section('content')
 <div class="container py-4" style="max-width: 720px;">
-    <a href="{{ route('bookings.index') }}" class="btn btn-link px-0 mb-2">&larr; Kembali ke Riwayat</a>
+    @if (auth()->user()->role === 'admin')
+        <a href="{{ route('admin.payments.index') }}" class="btn btn-dark btn-sm mb-3 text-decoration-none">&larr; Kembali ke Pembayaran</a>
+    @else
+        <a href="{{ route('bookings.index') }}" class="btn btn-dark btn-sm mb-3 text-decoration-none">&larr; Kembali ke Riwayat</a>
+    @endif
     <h1 class="mb-3">Detail Booking #{{ $booking->id }}</h1>
 
     <div class="card">
         <div class="card-body">
             <dl class="row mb-0">
+                @if (auth()->user()->role === 'admin')
+                    <dt class="col-sm-4">Customer</dt>
+                    <dd class="col-sm-8">{{ $booking->user?->name ?? '-' }}</dd>
+                @endif
+
                 <dt class="col-sm-4">Kamar</dt>
                 <dd class="col-sm-8">{{ $booking->room?->name ?? '-' }}</dd>
 

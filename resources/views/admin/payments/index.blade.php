@@ -37,7 +37,7 @@
                 @forelse ($payments as $payment)
                     <tr>
                         <td>
-                            <span class="fw-semibold">#{{ $payment->booking_id }}</span>
+                            <a href="{{ route('bookings.show', $payment->booking_id) }}" class="text-decoration-none fw-semibold">#{{ $payment->booking_id }}</a>
                             @if ($payment->booking && $payment->booking->status !== 'pending')
                                 <div>
                                     <span class="badge text-bg-{{ $payment->booking->status === 'paid' ? 'success' : 'secondary' }}">

@@ -21,10 +21,6 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::get('/admin', function () {
-    return 'Halaman admin';
-})->middleware(['auth', 'role:admin']);
-
 Route::get('/admin', fn () => redirect()->route('admin.rooms.index'))
     ->middleware(['auth', 'role:admin']);
 
@@ -47,9 +43,12 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/booking', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('/kamar/{room}/booking', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/kamar/{room}/booking', [BookingController::class, 'store'])->name('bookings.store');
-    Route::get('/booking/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::patch('/booking/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 });
+
+Route::get('/booking/{booking}', [BookingController::class, 'show'])
+    ->middleware('auth')
+    ->name('bookings.show');
 
 // ===== FITUR PEMBAYARAN (Reyhan) =====
 Route::middleware(['auth', 'role:customer'])->group(function () {
