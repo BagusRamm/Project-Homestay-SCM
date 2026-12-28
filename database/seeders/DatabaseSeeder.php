@@ -17,11 +17,13 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        \App\Models\User::forceCreate([
-        'name' => 'Admin',
-        'email' => 'admin@homestay.scm',
-        'password' => 'admin123', // khusus development
-        'role' => 'admin',
-        ]);
+        if (! User::where('email', 'admin@homestay.scm')->exists()) {
+            User::forceCreate([
+                'name' => 'Admin',
+                'email' => 'admin@homestay.scm',
+                'password' => 'admin123', // khusus development
+                'role' => 'admin',
+            ]);
+        }
     }
 }
