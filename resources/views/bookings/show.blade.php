@@ -32,7 +32,13 @@
                 <dd class="col-sm-8 fw-bold">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</dd>
 
                 <dt class="col-sm-4">Status Booking</dt>
-                <dd class="col-sm-8"><span class="badge bg-secondary">{{ strtoupper($booking->status) }}</span></dd>
+                <dd class="col-sm-8">
+                    <span class="badge {{ match ($booking->status) {
+                        'paid' => 'text-bg-success',
+                        'cancelled' => 'text-bg-danger',
+                        default => 'text-bg-secondary',
+                    } }}">{{ strtoupper($booking->status) }}</span>
+                </dd>
 
                 <dt class="col-sm-4">Status Pembayaran</dt>
                 <dd class="col-sm-8">{{ $booking->payment?->status ?? 'Belum ada pembayaran' }}</dd>
