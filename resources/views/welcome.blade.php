@@ -19,7 +19,7 @@
         @auth
             @if (auth()->user()->role === 'admin')
                 <a href="{{ url('/admin/kamar') }}" class="btn btn-dark">Kelola Kamar</a>
-                <a href="{{ url('/admin/pembayaran') }}" class="btn btn-dark">Pembayaran</a>
+                <a href="{{ url('/admin/pembayaran') }}" class="btn btn-dark">Kelola Pembayaran</a>
             @else
                 <a href="{{ url('/booking') }}" class="btn btn-dark">Booking Saya</a>
             @endif

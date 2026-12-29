@@ -316,8 +316,54 @@ class PaymentTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.payments.index'))
             ->assertOk()
+            ->assertSee('<span class="fw-semibold">#' . $booking->id . '</span>', false)
+            ->assertSee('Detail Booking', false)
+            ->assertSee('Lihat Detail', false)
+            ->assertSee(route('bookings.show', $booking), false)
+            ->assertDontSee('<th>Jumlah</th>', false)
+            ->assertDontSee('<th>Bukti</th>', false)
+            ->assertDontSee('storage/payments/view.png', false);
+
+        $this->actingAs($admin)
+            ->get(route('bookings.show', $booking))
+            ->assertOk()
             ->assertSee(route('payments.proof', $payment), false)
             ->assertDontSee('storage/payments/view.png', false);
+    }
+
+    public function test_receptionist_key_instruction_shows_only_to_customer_when_paid_and_confirmed(): void
+    {
+        $customer = $this->createUser();
+        $admin = $this->createUser('admin', 'admin@test.local');
+        $booking = $this->createBooking($customer, $this->createRoom(), 'pending');
+        $instruction = 'Tunjukkan detail booking ini ke resepsionis untuk mendapatkan kunci kamar.';
+
+        $payment = Payment::create([
+            'booking_id' => $booking->id,
+            'amount' => $booking->total_price,
+            'proof' => 'payments/key.png',
+            'status' => 'pending',
+        ]);
+
+        // Pending: instruksi belum tampil
+        $this->actingAs($customer)
+            ->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertDontSee($instruction, false);
+
+        // Paid & confirmed: tampil untuk customer, tidak tampil untuk admin
+        $booking->update(['status' => 'paid']);
+        $payment->update(['status' => 'confirmed']);
+
+        $this->actingAs($customer)
+            ->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertSee($instruction, false);
+
+        $this->actingAs($admin)
+            ->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertDontSee($instruction, false);
     }
 }
 

@@ -30,5 +30,11 @@
                 </a>
             @endif
         </div>
+
+        @if (auth()->user()->role === 'customer' && $booking->status === 'paid' && $payment?->status === 'confirmed')
+            <div class="alert alert-success mt-3 mb-0 py-2">
+                Tunjukkan detail booking ini ke resepsionis untuk mendapatkan kunci kamar.
+            </div>
+        @endif
     </div>
 </div>
