@@ -27,8 +27,7 @@
                     <th>Booking</th>
                     <th>Customer</th>
                     <th>Kamar</th>
-                    <th>Jumlah</th>
-                    <th>Bukti</th>
+                    <th>Detail Booking</th>
                     <th>Status</th>
                     <th style="width: 210px;">Aksi</th>
                 </tr>
@@ -37,7 +36,7 @@
                 @forelse ($payments as $payment)
                     <tr>
                         <td>
-                            <a href="{{ route('bookings.show', $payment->booking_id) }}" class="text-decoration-none fw-semibold">#{{ $payment->booking_id }}</a>
+                            <span class="fw-semibold">#{{ $payment->booking_id }}</span>
                             @if ($payment->booking && $payment->booking->status !== 'pending')
                                 <div>
                                     <span class="badge text-bg-{{ $payment->booking->status === 'paid' ? 'success' : 'secondary' }}">
@@ -48,13 +47,8 @@
                         </td>
                         <td>{{ $payment->booking?->user?->name ?? '-' }}</td>
                         <td>{{ $payment->booking?->room?->name ?? '-' }}</td>
-                        <td>Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
                         <td>
-                            @if ($payment->proof)
-                                <a href="{{ route('payments.proof', $payment) }}" target="_blank" class="btn btn-outline-dark btn-sm">Lihat</a>
-                            @else
-                                -
-                            @endif
+                            <a href="{{ route('bookings.show', $payment->booking_id) }}" class="btn btn-outline-dark btn-sm">Lihat Detail</a>
                         </td>
                         <td><span class="badge text-bg-{{ $payment->status_badge }}">{{ $payment->status_label }}</span></td>
                         <td>
@@ -82,7 +76,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted">Belum ada pembayaran.</td>
+                        <td colspan="6" class="text-center text-muted">Belum ada pembayaran.</td>
                     </tr>
                 @endforelse
             </tbody>
