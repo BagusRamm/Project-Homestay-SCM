@@ -3,24 +3,27 @@
 @section('title', 'Booking ' . $room->name)
 
 @section('content')
-<div class="container py-4" style="max-width: 720px;">
-    <a href="{{ route('rooms.show', $room) }}" class="btn btn-dark btn-sm mb-3 text-decoration-none">&larr; Kembali ke Detail Kamar</a>
-    <h1 class="mb-3">Booking Kamar: {{ $room->name }}</h1>
+<div class="mx-auto" style="max-width: 760px;">
+    <a href="{{ route('rooms.show', $room) }}" class="btn btn-noir-outline btn-sm mb-3 text-decoration-none">&larr; Kembali ke Detail Kamar</a>
+    <h1 class="h3 noir-section-title mb-3">Booking Kamar: {{ $room->name }}</h1>
 
-    <div class="card mb-4">
-        <div class="card-body d-flex justify-content-between align-items-center">
+    <div class="noir-card mb-4" style="border-left: 4px solid var(--noir-purple);">
+        <div class="p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <div class="fw-semibold">Harga per malam</div>
-                <div class="text-muted">Kapasitas maksimal: {{ $room->capacity }} orang</div>
+                <div class="fw-bold">{{ $room->name }}</div>
+                <div class="text-muted small"><i class="bi bi-people me-1" aria-hidden="true"></i>Kapasitas maksimal: {{ $room->capacity }} orang</div>
             </div>
-            <div class="fs-5 fw-bold" id="room-price" data-price="{{ (int) $room->price }}">
-                Rp {{ number_format($room->price, 0, ',', '.') }}
+            <div class="text-md-end">
+                <div class="small text-muted">Harga per malam</div>
+                <div class="noir-price fs-4" id="room-price" data-price="{{ (int) $room->price }}">
+                    Rp {{ number_format($room->price, 0, ',', '.') }}
+                </div>
             </div>
         </div>
     </div>
 
     @if ($errors->any())
-        <div class="alert alert-danger">
+        <div class="alert alert-danger rounded-3">
             <ul class="mb-0">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -29,12 +32,12 @@
         </div>
     @endif
 
-    <form action="{{ route('bookings.store', $room) }}" method="POST" class="card card-body">
+    <form action="{{ route('bookings.store', $room) }}" method="POST" class="noir-card p-4">
         @csrf
 
         <div class="row g-3">
             <div class="col-md-6">
-                <label for="check_in" class="form-label">Check-in</label>
+                <label for="check_in" class="form-label fw-semibold small">Check-in</label>
                 <input
                     type="date"
                     id="check_in"
@@ -50,7 +53,7 @@
             </div>
 
             <div class="col-md-6">
-                <label for="check_out" class="form-label">Check-out</label>
+                <label for="check_out" class="form-label fw-semibold small">Check-out</label>
                 <input
                     type="date"
                     id="check_out"
@@ -66,12 +69,14 @@
             </div>
         </div>
 
-        <div class="border-top mt-4 pt-3 d-flex justify-content-between align-items-center">
+        <div class="border-top mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <div class="text-muted small">Estimasi durasi: <span id="night-count">0</span> malam</div>
-                <div class="fs-5 fw-bold">Total: <span id="total-price">Rp 0</span></div>
+                <div class="text-muted small">Estimasi durasi: <strong id="night-count" class="tabular-nums">0</strong> malam</div>
+                <div class="noir-price fs-4">Total: <span id="total-price">Rp 0</span></div>
             </div>
-            <button type="submit" class="btn btn-primary">Konfirmasi Booking</button>
+            <button type="submit" class="btn btn-noir-purple px-4 py-2">
+                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Konfirmasi Booking
+            </button>
         </div>
     </form>
 </div>
